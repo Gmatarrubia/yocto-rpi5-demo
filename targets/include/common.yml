@@ -11,6 +11,7 @@ repos:
     url: https://git.yoctoproject.org/git/poky
     path: sources/poky
     branch: scarthgap
+    commit: d03f09df0ab0bf326ab1e0d0969f4643a9f8a378
     layers:
       meta:
       meta-poky:
@@ -20,6 +21,7 @@ repos:
     url: https://github.com/openembedded/meta-openembedded
     path: sources/meta-openembedded
     branch: scarthgap
+    commit: d8cc4e44001c7257273d290ce8c4496e93d32841
     layers:
       meta-oe:
       meta-python:

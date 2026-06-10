@@ -6,6 +6,7 @@ repos:
     url: https://git.yoctoproject.org/git/meta-virtualization
     path: sources/meta-virtualization
     branch: scarthgap
+    commit: 89da4f56b4c510059f8dc1527d289d9fd4fef133
 
 local_conf_header:
   append_virtualization_features: |

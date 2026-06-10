@@ -1,0 +1,8 @@
+  header:
+  version: 18
+
+  repos:
+    meta-clang:
+      url: https://github.com/kraj/meta-clang
+      path: sources/meta-clang
+      branch: scarthgap

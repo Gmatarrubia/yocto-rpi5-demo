@@ -6,8 +6,13 @@ targetsPath="$repoPath/targets"
 # Script arguments handle
 __bitbake_cmd=()
 __only_shell=
-__debug=
-__parallel_limit=
+__extra_conf_files=
+__features_yml_path="${repoPath}/targets/features"
+__debug_conf_file="${__features_yml_path}/debug.yml"
+__cve_conf_file="${__features_yml_path}/cve.yml"
+__audit_conf_file="${__features_yml_path}/audit.yml"
+__parallel_limit=":${targetsPath}/include/parallel.yml"
+__log_level="info"
 __cores=
 __conf_name=qemu
 
@@ -27,20 +32,33 @@ while (( $# )); do
             shift
             ;;
         -d|--debug)
-            __debug=":${targetsPath}/include/debug.yml"
+            __extra_conf_files="${__extra_conf_files}:${__debug_conf_file}"
+            ;;
+        -cve|--cve)
+            __extra_conf_files="${__extra_conf_files}:${__cve_conf_file}"
+            ;;
+        -audit|--audit)
+            __extra_conf_files="${__extra_conf_files}:${__audit_conf_file}"
             ;;
         -j)
-            __parallel_limit=":${targetsPath}/include/parallel.yml"
+           __extra_conf_files="${__extra_conf_files}:${__parallel_limit}"
             __cores="$2"
             shift
             ;;
-        -h|--help)
-            print_help
-            exit 0
+        --level)
+            shift
+            __log_level="$1"
             ;;
     esac
     shift
 done
+
+# Check kas target argument
+if [ -z "${__conf_name}" ]
+then
+    echo "-m|--machine argument mandatory. Please specify a machine name."
+    exit 2
+fi
 
 # Start configuration
 export CONF_FILE="${targetsPath}/${__conf_name}.yml"
@@ -67,15 +85,14 @@ fi
 # Start environment in shell mode
 if [ -n "${__only_shell}" ]
 then
-    kas shell -E "${CONF_FILE}${__debug}"
+    kas shell -E "${CONF_FILE}${__extra_conf_files}"
     exit 0
 fi
 
-
 if [ -z "${__bitbake_cmd[*]}" ]
 then
-    time kas build "${CONF_FILE}${__debug}${__parallel_limit}"
+    time kas -l "${__log_level}" build "${CONF_FILE}${__extra_conf_files}"
 else
     echo "Executing command: ${__bitbake_cmd[*]}"
-    time kas shell "${CONF_FILE}${__debug}${__parallel_limit}" -c "${__bitbake_cmd[*]}"
+    time kas -l "${__log_level}" shell "${CONF_FILE}${__extra_conf_files}" -c "${__bitbake_cmd[*]}"
 fi
